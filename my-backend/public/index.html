@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <title>Приют за животни 🐾</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f0f2f5;
+            text-align: center;
+        }
+
+        h1 {
+            color: #333;
+        }
+
+        .container {
+            width: 80%;
+            margin: auto;
+        }
+
+        input, button {
+            padding: 10px;
+            margin: 5px;
+        }
+
+        .pet {
+            background: white;
+            margin: 10px;
+            padding: 10px;
+            border-radius: 10px;
+        }
+
+        button {
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<h1>🐶 Приют за домашни любимци</h1>
+
+<div class="container">
+
+    <!-- ДОБАВЯНЕ -->
+    <h2>Добави животно</h2>
+    <input id="name" placeholder="Име">
+    <input id="type" placeholder="Тип (куче/котка)">
+    <input id="age" type="number" placeholder="Възраст">
+    <button onclick="addPet()">Добави</button>
+
+    <!-- СПИСЪК -->
+    <h2>Всички животни</h2>
+    <button onclick="loadPets()">Зареди животни</button>
+
+    <div id="pets"></div>
+
+</div>
+
+<script>
+const API = "http://localhost:3000";
+
+// ➕ Добавяне на животно
+async function addPet() {
+    const name = document.getElementById("name").value;
+    const type = document.getElementById("type").value;
+    const age = document.getElementById("age").value;
+
+    if (!name || !type || !age) {
+        alert("Попълни всички полета!");
+        return;
+    }
+
+    await fetch(API + "/pets", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ name, type, age })
+    });
+
+    alert("Животното е добавено 🐾");
+    loadPets();
+}
+
+// 📋 Зареждане на животни
+async function loadPets() {
+    const res = await fetch(API + "/pets");
+    const pets = await res.json();
+
+    const container = document.getElementById("pets");
+    container.innerHTML = "";
+
+    pets.forEach(p => {
+        container.innerHTML += `
+            <div class="pet">
+                <h3>${p.name}</h3>
+                <p>${p.type} - ${p.age} години</p>
+                <p>${p.adopted ? "Осиновено 🏠" : "Свободно"}</p>
+            </div>
+        `;
+    });
+}
+</script>
+
+</body>
+</html>
